@@ -10,10 +10,8 @@ Includes:
 4. Hybrid dual-layer PQC + Ed25519 signature container for Internet Computer threshold interop.
 """
 import hashlib
-import hmac
 import os
 import struct
-from typing import Dict, List, Tuple
 
 # ML-DSA-65 Parameters (NIST FIPS 204, Table 1)
 Q = 8380417                  # Prime modulus: 2^23 - 2^13 + 1
@@ -42,13 +40,13 @@ def bit_reverse(n: int, bits: int = 8) -> int:
 
 
 # Precompute NTT twiddle factors
-ZETAS: List[int] = [0] * N
+ZETAS: list[int] = [0] * N
 for i in range(N):
     rev = bit_reverse(i, 8)
     ZETAS[i] = pow(ROOT_OF_UNITY, rev, Q)
 
 
-def ntt(p: List[int]) -> List[int]:
+def ntt(p: list[int]) -> list[int]:
     """Forward Number Theoretic Transform (NTT) in Z_q[X] / (X^256 + 1)."""
     a = list(p)
     k = 0
@@ -67,7 +65,7 @@ def ntt(p: List[int]) -> List[int]:
     return a
 
 
-def intt(p: List[int]) -> List[int]:
+def intt(p: list[int]) -> list[int]:
     """Inverse Number Theoretic Transform (INTT) in Z_q[X] / (X^256 + 1)."""
     a = list(p)
     k = 256
@@ -89,15 +87,15 @@ def intt(p: List[int]) -> List[int]:
     return a
 
 
-def poly_add(a: List[int], b: List[int]) -> List[int]:
+def poly_add(a: list[int], b: list[int]) -> list[int]:
     return [(a[i] + b[i]) % Q for i in range(N)]
 
 
-def poly_sub(a: List[int], b: List[int]) -> List[int]:
+def poly_sub(a: list[int], b: list[int]) -> list[int]:
     return [(a[i] - b[i]) % Q for i in range(N)]
 
 
-def poly_mul_ntt(a_ntt: List[int], b_ntt: List[int]) -> List[int]:
+def poly_mul_ntt(a_ntt: list[int], b_ntt: list[int]) -> list[int]:
     return [(a_ntt[i] * b_ntt[i]) % Q for i in range(N)]
 
 
@@ -105,7 +103,7 @@ def shake256(data: bytes, length: int) -> bytes:
     return hashlib.shake_256(data).digest(length)
 
 
-def sample_in_ball(seed: bytes) -> List[int]:
+def sample_in_ball(seed: bytes) -> list[int]:
     """Sample polynomial with TAU coefficients in {-1, 1} and rest zero."""
     shake = hashlib.shake_256(seed)
     sign_bytes = shake.digest(8)
@@ -126,7 +124,7 @@ def sample_in_ball(seed: bytes) -> List[int]:
     return c
 
 
-def sample_poly_uniform(seed: bytes, i: int, j: int) -> List[int]:
+def sample_poly_uniform(seed: bytes, i: int, j: int) -> list[int]:
     ctx = seed + bytes([j, i])
     raw = shake256(ctx, 840)
     poly = []
@@ -142,7 +140,7 @@ def sample_poly_uniform(seed: bytes, i: int, j: int) -> List[int]:
     return poly
 
 
-def sample_poly_eta(seed: bytes, nonce: int) -> List[int]:
+def sample_poly_eta(seed: bytes, nonce: int) -> list[int]:
     ctx = seed + struct.pack("<H", nonce)
     raw = shake256(ctx, 128)
     poly = []
@@ -258,7 +256,7 @@ class HybridPqcSigner:
             self.ed_sk = ed25519.Ed25519PrivateKey.from_private_bytes(ed25519_seed[:32])
         self.ed_pk = self.ed_sk.public_key()
 
-    def get_public_identity(self) -> Dict[str, str]:
+    def get_public_identity(self) -> dict[str, str]:
         from cryptography.hazmat.primitives import serialization
         ed_bytes = self.ed_pk.public_bytes(
             encoding=serialization.Encoding.Raw,
@@ -270,7 +268,7 @@ class HybridPqcSigner:
             "pqc_public_key_hex": self.pqc.public_key_bytes.hex(),
         }
 
-    def sign_envelope(self, payload: bytes) -> Dict[str, str]:
+    def sign_envelope(self, payload: bytes) -> dict[str, str]:
         ed_sig = self.ed_sk.sign(payload)
         pqc_sig = self.pqc.sign(payload)
         return {
@@ -282,7 +280,7 @@ class HybridPqcSigner:
         }
 
     @staticmethod
-    def verify_envelope(payload: bytes, envelope: Dict[str, str]) -> bool:
+    def verify_envelope(payload: bytes, envelope: dict[str, str]) -> bool:
         from cryptography.hazmat.primitives.asymmetric import ed25519
 
         if hashlib.sha256(payload).hexdigest() != envelope.get("payload_sha256"):

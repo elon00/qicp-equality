@@ -9,7 +9,6 @@ secure messaging and decentralized grant communication on the Internet Computer.
 import hashlib
 import os
 import struct
-from typing import List, Tuple
 
 # ML-KEM-768 Parameters (NIST FIPS 203, Table 2)
 Q_KEM = 3329
@@ -24,7 +23,7 @@ DV = 4
 ZETA_KEM = 17
 
 
-def ntt_kem(p: List[int]) -> List[int]:
+def ntt_kem(p: list[int]) -> list[int]:
     """Forward NTT for ML-KEM in Z_3329[X] / (X^256 + 1)."""
     a = list(p)
     k = 1
@@ -43,7 +42,7 @@ def ntt_kem(p: List[int]) -> List[int]:
     return a
 
 
-def intt_kem(p: List[int]) -> List[int]:
+def intt_kem(p: list[int]) -> list[int]:
     """Inverse NTT for ML-KEM in Z_3329[X] / (X^256 + 1)."""
     a = list(p)
     k = 127
@@ -65,11 +64,11 @@ def intt_kem(p: List[int]) -> List[int]:
     return a
 
 
-def poly_add_kem(a: List[int], b: List[int]) -> List[int]:
+def poly_add_kem(a: list[int], b: list[int]) -> list[int]:
     return [(a[i] + b[i]) % Q_KEM for i in range(N_KEM)]
 
 
-def poly_mul_ntt_kem(a: List[int], b: List[int]) -> List[int]:
+def poly_mul_ntt_kem(a: list[int], b: list[int]) -> list[int]:
     return [(a[i] * b[i]) % Q_KEM for i in range(N_KEM)]
 
 
@@ -77,7 +76,7 @@ class MLKEM768:
     """NIST FIPS 203 ML-KEM-768 Key Encapsulation Mechanism."""
 
     @staticmethod
-    def keygen(seed: bytes = None) -> Tuple[bytes, bytes]:
+    def keygen(seed: bytes = None) -> tuple[bytes, bytes]:
         """Generate public encapsulation key and private decapsulation key."""
         if seed is None:
             seed = os.urandom(64)
@@ -125,7 +124,7 @@ class MLKEM768:
         return ek, dk
 
     @staticmethod
-    def encapsulate(ek: bytes) -> Tuple[bytes, bytes]:
+    def encapsulate(ek: bytes) -> tuple[bytes, bytes]:
         """Encapsulate a random 256-bit shared secret using encapsulation key."""
         if not ek.startswith(b"ML-KEM-768-EK:"):
             raise ValueError("Invalid ML-KEM-768 encapsulation key")

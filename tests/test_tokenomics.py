@@ -1,5 +1,6 @@
 """Unit test suite for Strategic Elastic Tokenomics Engine."""
 import unittest
+
 from core.tokenomics.model import QICPElasticTokenomics
 
 

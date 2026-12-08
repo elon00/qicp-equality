@@ -4,22 +4,21 @@ Evaluates grant proposals for duplicate beneficiary clusters, anomalous wallet
 patterns, over-allocation thresholds, and sybil vulnerabilities.
 Issues cryptographically signed post-quantum audit attestations.
 """
-import hashlib
 import time
-from typing import Dict, List, Optional
+
 from core.pqc.ml_dsa import HybridPqcSigner, MLDSA65KeyPair
 
 
 class InclusionAuditAgent:
     """Automated Fraud-Detection and Sybil Auditor."""
 
-    def __init__(self, signer: Optional[HybridPqcSigner] = None):
+    def __init__(self, signer: HybridPqcSigner | None = None):
         if signer is None:
             self.signer = HybridPqcSigner(MLDSA65KeyPair.generate())
         else:
             self.signer = signer
 
-    def audit_proposal(self, proposal: Dict) -> Dict:
+    def audit_proposal(self, proposal: dict) -> dict:
         """Conduct deterministic security and sybil audit on proposal."""
         anomalies = []
         score = 100
@@ -44,7 +43,7 @@ class InclusionAuditAgent:
         timestamp = int(time.time())
 
         audit_payload = (
-            f"{proposal.get('proposal_id')}:{score}:{passed}:{timestamp}".encode("utf-8")
+            f"{proposal.get('proposal_id')}:{score}:{passed}:{timestamp}".encode()
         )
         signature_envelope = self.signer.sign_envelope(audit_payload)
 

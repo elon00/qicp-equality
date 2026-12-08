@@ -7,11 +7,9 @@ Complies with standard HTTP 402 'Payment Required' specification,
 binding payment verification to ICRC-1 block indexes and PQC signatures.
 """
 import base64
-import hashlib
 import json
 import secrets
 import time
-from typing import Dict, Optional, Tuple
 
 
 class X402PaymentChallenge:
@@ -33,7 +31,7 @@ class X402PaymentChallenge:
         self.issued_at = int(time.time())
         self.expires_at = self.issued_at + ttl_seconds
 
-    def to_dict(self) -> Dict:
+    def to_dict(self) -> dict:
         return {
             "version": "x402:v1:icp",
             "currency": self.currency,
@@ -56,7 +54,7 @@ class X402BazaarServer:
 
     def __init__(self, treasury_principal: str):
         self.treasury_principal = treasury_principal
-        self.active_challenges: Dict[str, X402PaymentChallenge] = {}
+        self.active_challenges: dict[str, X402PaymentChallenge] = {}
         self.consumed_receipts: set = set()
 
     def create_challenge(self, service_id: str, amount_e8s: int = 100_000) -> X402PaymentChallenge:
@@ -72,8 +70,8 @@ class X402BazaarServer:
     def verify_payment_receipt(
         self,
         receipt_header: str,
-        signature_header: Optional[str] = None,
-    ) -> Tuple[bool, str, Optional[Dict]]:
+        signature_header: str | None = None,
+    ) -> tuple[bool, str, dict | None]:
         """Verify client-submitted payment receipt against active challenge and anti-replay ledger."""
         try:
             raw_json = base64.b64decode(receipt_header.encode("utf-8")).decode("utf-8")

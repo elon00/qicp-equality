@@ -9,7 +9,7 @@ and rooted in on-chain block/proposal cryptographic hashes.
 """
 import hashlib
 import struct
-from typing import Dict, List, Tuple
+
 import numpy as np
 
 
@@ -33,7 +33,7 @@ class ConwayGovernanceAutomaton:
         self.grid = (arr >= 128).astype(np.uint8).reshape((self.height, self.width))
         self.step_count = 0
 
-    def step(self) -> Tuple[np.ndarray, str]:
+    def step(self) -> tuple[np.ndarray, str]:
         """Evolve the automaton by one deterministic generation using standard B3/S23 rules."""
         # Toroidal 8-neighborhood convolution
         neighbors = (
@@ -60,7 +60,7 @@ class ConwayGovernanceAutomaton:
         raw_state = self.grid.tobytes() + struct.pack(">Q", self.step_count)
         return hashlib.sha256(raw_state).hexdigest()
 
-    def get_governance_metrics(self) -> Dict[str, float]:
+    def get_governance_metrics(self) -> dict[str, float]:
         """Derive objective mathematical metrics from automaton state:
         - density: proportion of active peer cells [0, 1]
         - stability: entropy of active cluster distribution

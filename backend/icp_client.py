@@ -3,10 +3,10 @@
 Executes queries directly against live DFINITY boundary nodes (https://ic0.app
 and https://icp-api.io) using authentic CBOR serialization and HTTP v2 API.
 """
+from typing import Any
+
 import cbor2
-import hashlib
 import httpx
-from typing import Any, Dict, Optional, Tuple
 
 
 class ICPBoundaryClient:
@@ -17,10 +17,10 @@ class ICPBoundaryClient:
         "https://icp-api.io",
     ]
 
-    def __init__(self, primary_url: Optional[str] = None):
+    def __init__(self, primary_url: str | None = None):
         self.primary_url = primary_url or self.BOUNDARY_NODES[0]
 
-    async def check_boundary_node_health(self) -> Dict[str, Any]:
+    async def check_boundary_node_health(self) -> dict[str, Any]:
         """Check status and reachability of live ICP boundary nodes."""
         results = {}
         async with httpx.AsyncClient(timeout=6.0) as client:
@@ -44,7 +44,7 @@ class ICPBoundaryClient:
         canister_id: str,
         method_name: str,
         arg_bytes: bytes = b"",
-    ) -> Tuple[bool, Any]:
+    ) -> tuple[bool, Any]:
         """Send a read-only query call to an on-chain canister via boundary node."""
         envelope = {
             "content": {
