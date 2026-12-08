@@ -4,7 +4,6 @@
 2. Injects production security headers (HSTS, CSP, X-Frame-Options, X-Content-Type-Options).
 3. Handles RFC 402 challenge negotiation for protected services.
 """
-from typing import Callable
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 MAX_REQUEST_BODY_BYTES = 1_048_576  # 1 MB Limit

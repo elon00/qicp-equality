@@ -5,9 +5,8 @@ Routes economic inclusion inquiries and audits across AI models
 enforcing cryptographic provenance and post-quantum sign-offs.
 """
 import hashlib
-import json
 import time
-from typing import Dict, List, Optional
+
 from core.pqc.ml_dsa import HybridPqcSigner, MLDSA65KeyPair
 
 
@@ -21,14 +20,14 @@ class AIAgentRouter:
         "local:heuristic-inclusion-engine",
     ]
 
-    def __init__(self, signer: Optional[HybridPqcSigner] = None):
+    def __init__(self, signer: HybridPqcSigner | None = None):
         if signer is None:
             kp = MLDSA65KeyPair.generate()
             self.signer = HybridPqcSigner(kp)
         else:
             self.signer = signer
 
-    def route_query(self, prompt: str, target_model: str = "local:heuristic-inclusion-engine") -> Dict:
+    def route_query(self, prompt: str, target_model: str = "local:heuristic-inclusion-engine") -> dict:
         """Route prompt to designated model and attach cryptographic proof of reasoning."""
         if target_model not in self.SUPPORTED_MODELS:
             target_model = "local:heuristic-inclusion-engine"
@@ -39,7 +38,7 @@ class AIAgentRouter:
         # Deterministic heuristic inclusion engine logic
         response_text = self._execute_model_inference(prompt, target_model)
 
-        payload_bytes = f"{prompt_hash}:{response_text}:{timestamp}".encode("utf-8")
+        payload_bytes = f"{prompt_hash}:{response_text}:{timestamp}".encode()
         envelope = self.signer.sign_envelope(payload_bytes)
 
         return {

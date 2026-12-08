@@ -1,6 +1,8 @@
 """Integration test suite for QICP FastAPI backend and gateway."""
 import unittest
+
 from fastapi.testclient import TestClient
+
 from backend.main import app
 
 

@@ -1,7 +1,7 @@
 """Unit test suite for NIST Post-Quantum Cryptography implementations."""
-import hashlib
 import unittest
-from core.pqc.ml_dsa import MLDSA65KeyPair, HybridPqcSigner
+
+from core.pqc.ml_dsa import HybridPqcSigner, MLDSA65KeyPair
 from core.pqc.ml_kem import MLKEM768
 
 
