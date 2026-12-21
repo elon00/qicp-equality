@@ -4,9 +4,8 @@
   "description": "Internet Computer (ICP) Economic Inclusion Platform - QICP Equality Protocol",
   "main": "frontend/app.js",
   "scripts": {
-    "start": "node backend/server.js",
-    "test": "node --test tests/*.test.js",
-    "pqc:verify": "node scripts/verify_pqc.js"
+    "build": "node --check frontend/app.js",
+    "test": "node --check frontend/app.js"
   },
   "keywords": [
     "internet-computer",

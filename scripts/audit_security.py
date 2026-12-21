@@ -47,8 +47,9 @@ def audit_secret_exposure():
                     for pat in suspicious_patterns:
                         if pat.search(content):
                             violations.append((filepath, pat.pattern))
-                except Exception:
-                    pass
+                except OSError as exc:
+                    log_fail(f"Could not read {filepath}: {exc}")
+                    violations.append((filepath, f"read_error:{exc}"))
 
     if violations:
         for f, pat in violations:

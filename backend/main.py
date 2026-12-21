@@ -10,24 +10,22 @@ Features:
 - Persistent in-memory & relational community grant proposals
 """
 import json
-import os
 from pathlib import Path
-from typing import Dict, List, Optional
+
 from fastapi import FastAPI, Header, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from backend.middleware import ProductionSecurityAndLimitMiddleware
 from backend.icp_client import ICPBoundaryClient
+from backend.middleware import ProductionSecurityAndLimitMiddleware
 from backend.qr_service import MultiCryptoQRService
-from core.pqc.ml_dsa import HybridPqcSigner, MLDSA65KeyPair
+from core.agentics.audit_agent import InclusionAuditAgent
+from core.agentics.proposal_agent import ProposalAssistantAgent
+from core.agentics.router import AIAgentRouter
 from core.conway.engine import ConwayGovernanceAutomaton
 from core.tokenomics.model import QICPElasticTokenomics
 from core.x402.server import X402BazaarServer
-from core.agentics.router import AIAgentRouter
-from core.agentics.proposal_agent import ProposalAssistantAgent
-from core.agentics.audit_agent import InclusionAuditAgent
 
 app = FastAPI(
     title="QICP Equality Protocol Gateway",
@@ -55,7 +53,7 @@ agent_router = AIAgentRouter()
 audit_agent = InclusionAuditAgent()
 
 # Proposal Storage
-proposals_db: Dict[str, Dict] = {}
+proposals_db: dict[str, dict] = {}
 
 
 # --- Pydantic Request Models ---
@@ -77,8 +75,8 @@ class AIQueryRequest(BaseModel):
 class QRGenerateRequest(BaseModel):
     currency: str = Field(default="QICP")
     recipient_address: str = Field(min_length=3)
-    amount: Optional[float] = Field(default=None, gt=0)
-    memo: Optional[str] = None
+    amount: float | None = Field(default=None, gt=0)
+    memo: str | None = None
 
 class ProposalCreateRequest(BaseModel):
     title: str = Field(min_length=5, max_length=120)
@@ -163,7 +161,7 @@ async def request_bazaar_challenge(service_id: str = "ai:inclusion-audit", amoun
 @app.post("/api/ai/inclusion-audit")
 async def execute_inclusion_audit(
     request: Request,
-    x_payment_receipt: Optional[str] = Header(None),
+    x_payment_receipt: str | None = Header(None),
 ):
     """Protected AI Endpoint requiring x402 micropayment settlement."""
     service_id = "ai:inclusion-audit"

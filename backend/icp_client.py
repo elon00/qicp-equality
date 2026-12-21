@@ -3,24 +3,24 @@
 Executes queries directly against live DFINITY boundary nodes (https://ic0.app
 and https://icp-api.io) using authentic CBOR serialization and HTTP v2 API.
 """
+from typing import Any
+
 import cbor2
-import hashlib
 import httpx
-from typing import Any, Dict, Optional, Tuple
 
 
 class ICPBoundaryClient:
     """Client for querying live Internet Computer mainnet boundary nodes."""
 
-    BOUNDARY_NODES = [
+    BOUNDARY_NODES: tuple[str, ...] = (
         "https://ic0.app",
         "https://icp-api.io",
-    ]
+    )
 
-    def __init__(self, primary_url: Optional[str] = None):
+    def __init__(self, primary_url: str | None = None):
         self.primary_url = primary_url or self.BOUNDARY_NODES[0]
 
-    async def check_boundary_node_health(self) -> Dict[str, Any]:
+    async def check_boundary_node_health(self) -> dict[str, Any]:
         """Check status and reachability of live ICP boundary nodes."""
         results = {}
         async with httpx.AsyncClient(timeout=6.0) as client:
@@ -32,7 +32,7 @@ class ICPBoundaryClient:
                         "status_code": resp.status_code,
                         "cbor_content_type": "application/cbor" in resp.headers.get("content-type", ""),
                     }
-                except Exception as e:
+                except (httpx.HTTPError, OSError, ValueError) as e:
                     results[url] = {
                         "reachable": False,
                         "error": str(e),
@@ -44,7 +44,7 @@ class ICPBoundaryClient:
         canister_id: str,
         method_name: str,
         arg_bytes: bytes = b"",
-    ) -> Tuple[bool, Any]:
+    ) -> tuple[bool, Any]:
         """Send a read-only query call to an on-chain canister via boundary node."""
         envelope = {
             "content": {
@@ -70,5 +70,5 @@ class ICPBoundaryClient:
                     return True, decoded
                 else:
                     return False, f"HTTP Error {resp.status_code}: {resp.text}"
-            except Exception as e:
+            except (httpx.HTTPError, OSError, ValueError) as e:
                 return False, f"Boundary node query failed: {e}"

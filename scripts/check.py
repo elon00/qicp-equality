@@ -24,7 +24,7 @@ from backend.icp_client import ICPBoundaryClient
 
 def run_unit_suite(test_module: str, suite_name: str) -> bool:
     print(f"\n--- [RUNNING] {suite_name} ({test_module}) ---")
-    res = subprocess.run([sys.executable, "-m", "unittest", test_module, "-v"], cwd=root)
+    res = subprocess.run([sys.executable, "-m", "unittest", test_module, "-v"], cwd=root, check=False)
     if res.returncode == 0:
         print(f"[PASS] {suite_name} passed.")
         return True
@@ -37,13 +37,11 @@ async def verify_live_boundary_nodes() -> bool:
     print("\n--- [VERIFYING] Live Internet Computer Boundary Nodes ---")
     client = ICPBoundaryClient()
     health = await client.check_boundary_node_health()
-    all_ok = True
     for url, info in health.items():
         if info.get("reachable"):
             print(f"[PASS] Boundary Node reachable: {url} (HTTP {info.get('status_code')})")
         else:
             print(f"[WARN] Boundary Node {url} error: {info.get('error')}", file=sys.stderr)
-            all_ok = False
     return any(v.get("reachable") for v in health.values())
 
 
@@ -133,29 +131,23 @@ def main():
 
     failures = 0
 
-    if args.pqc or run_all:
-        if not run_unit_suite("tests.test_pqc", "NIST Post-Quantum Cryptography Suite"):
-            failures += 1
+    if (args.pqc or run_all) and not run_unit_suite("tests.test_pqc", "NIST Post-Quantum Cryptography Suite"):
+        failures += 1
 
-    if args.conway or run_all:
-        if not run_unit_suite("tests.test_conway", "Conway Governance Automaton Engine"):
-            failures += 1
+    if (args.conway or run_all) and not run_unit_suite("tests.test_conway", "Conway Governance Automaton Engine"):
+        failures += 1
 
-    if args.tokenomics or run_all:
-        if not run_unit_suite("tests.test_tokenomics", "Strategic Elastic Tokenomics Suite"):
-            failures += 1
+    if (args.tokenomics or run_all) and not run_unit_suite("tests.test_tokenomics", "Strategic Elastic Tokenomics Suite"):
+        failures += 1
 
-    if args.x402 or run_all:
-        if not run_unit_suite("tests.test_x402", "x402 Bazaar Protocol Suite"):
-            failures += 1
+    if (args.x402 or run_all) and not run_unit_suite("tests.test_x402", "x402 Bazaar Protocol Suite"):
+        failures += 1
 
-    if args.api or run_all:
-        if not run_unit_suite("tests.test_api", "FastAPI & Pure ASGI Gateway Suite"):
-            failures += 1
+    if (args.api or run_all) and not run_unit_suite("tests.test_api", "FastAPI & Pure ASGI Gateway Suite"):
+        failures += 1
 
-    if args.canisters or run_all:
-        if not verify_canister_interfaces():
-            failures += 1
+    if (args.canisters or run_all) and not verify_canister_interfaces():
+        failures += 1
 
     if args.boundary or run_all:
         loop = asyncio.new_event_loop()
