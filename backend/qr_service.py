@@ -9,8 +9,8 @@ and community donors across:
 """
 import base64
 import io
+
 import qrcode
-from typing import Dict, Optional
 
 
 class MultiCryptoQRService:
@@ -20,8 +20,8 @@ class MultiCryptoQRService:
     def generate_payment_uri(
         currency: str,
         recipient_address: str,
-        amount: Optional[float] = None,
-        memo: Optional[str] = None,
+        amount: float | None = None,
+        memo: str | None = None,
     ) -> str:
         """Format standard URI schema based on currency."""
         curr = currency.upper().strip()
@@ -64,9 +64,9 @@ class MultiCryptoQRService:
         cls,
         currency: str,
         recipient_address: str,
-        amount: Optional[float] = None,
-        memo: Optional[str] = None,
-    ) -> Dict[str, str]:
+        amount: float | None = None,
+        memo: str | None = None,
+    ) -> dict[str, str]:
         """Generate QR image and encode as base64 data URI."""
         uri = cls.generate_payment_uri(currency, recipient_address, amount, memo)
 

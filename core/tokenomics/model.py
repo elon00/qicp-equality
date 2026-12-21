@@ -10,7 +10,6 @@ Mathematical Specification:
    creating organic value stabilization.
 """
 import math
-from typing import Dict, Tuple
 
 # Baseline Tokenomics Constants
 BASE_LIVELIHOOD_INDEX = 50_000.0        # alpha: base QICP grant per unit sqrt(beneficiary)
@@ -28,7 +27,7 @@ class QICPElasticTokenomics:
         verified_beneficiaries: int,
         velocity_factor: float = 1.0,
         alpha: float = BASE_LIVELIHOOD_INDEX,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         """Compute quadratic community grant allocation cap.
         Formula: Cap = alpha * sqrt(N) * velocity_factor.
         Enforces quadratic scaling to prevent sybil swarming and elite capture.
@@ -61,7 +60,7 @@ class QICPElasticTokenomics:
         inactive_days: int,
         idle_threshold: float = IDLE_THRESHOLD_QICP,
         monthly_rate: float = MONTHLY_DEMURRAGE_RATE,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         """Compute demurrage on speculative idle balances inactive for > 90 days.
         Balances below idle_threshold are 100% exempt from demurrage.
         """
@@ -101,7 +100,7 @@ class QICPElasticTokenomics:
         monthly_grant_mint_qicp: float,
         monthly_bazaar_volume_qicp: float,
         idle_demurrage_burned_qicp: float,
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         """Compute Burn-and-Mint Equilibrium (BME) balance and inflation rate.
         Net Supply Delta = Minted - (Bazaar Burn + Demurrage Burn).
         """

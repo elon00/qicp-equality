@@ -1,6 +1,7 @@
 """Unit test suite for Conway Automaton Governance Engine."""
 import hashlib
 import unittest
+
 from core.conway.engine import ConwayGovernanceAutomaton
 
 

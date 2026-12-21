@@ -4,9 +4,8 @@ Assists Moolnivasi, SC, ST, OBC, minority, and rural community organizers
 in drafting, structuring, and formalizing on-chain grant proposals.
 """
 import hashlib
-import json
 import time
-from typing import Dict, List, Optional
+
 from core.tokenomics.model import QICPElasticTokenomics
 
 
@@ -23,7 +22,7 @@ class ProposalAssistantAgent:
         description: str,
         proposer_principal: str,
         velocity_factor: float = 1.0,
-    ) -> Dict:
+    ) -> dict:
         """Analyze, validate, and structure a community grant proposal."""
         cap_analysis = QICPElasticTokenomics.calculate_community_grant_cap(
             verified_beneficiaries=beneficiary_count,
