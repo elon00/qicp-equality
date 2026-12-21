@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QICP Equality — ICP &amp; Post-Quantum Inclusion Protocol</title>
+  <meta name="description" content="Internet Computer economic-inclusion protocol combining Rust/Candid canisters, real PQClean-backed pqcrypto==1.0.0 (ML-DSA-65 &amp; ML-KEM-768), deterministic Conway governance automaton, and x402 payment-challenge verification." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b1020'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='34' fill='%2322d3ee'>Q</text></svg>" />
+  <style>
+    :root { --bg:#080d19; --card:#10182b; --sub:#0c1324; --border:#1e2b45; --text:#e8eefc; --muted:#94a3b8; --accent:#22d3ee; --ok:#34d399; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    .wrap { max-width:1040px; margin:0 auto; padding:2.5rem 1.25rem 3rem; }
+    .badge { display:inline-block; padding:.25rem .7rem; border:1px solid var(--border); border-radius:999px; font-size:.78rem; color:var(--accent); background:var(--card); margin-bottom:.9rem; }
+    h1 { font-size:clamp(1.75rem,3.6vw,2.45rem); margin:0 0 .5rem; letter-spacing:-.02em; }
+    h3 { margin:0 0 .4rem; font-size:1.02rem; }
+    p.lead { color:var(--muted); max-width:72ch; margin:0 0 1.25rem; }
+    .actions, .row, .tabs { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; }
+    .actions { margin-bottom:1.5rem; }
+    .btn { text-decoration:none; border:1px solid var(--border); background:var(--card); color:var(--text); padding:.52rem .95rem; border-radius:.5rem; font-size:.88rem; font-weight:600; cursor:pointer; }
+    .btn.primary { background:var(--accent); color:#04101f; border-color:var(--accent); }
+    .tabs { margin:1.5rem 0 1rem; border-bottom:1px solid var(--border); padding-bottom:.65rem; }
+    .tab.active { background:var(--accent); color:#04101f; border-color:var(--accent); }
+    .pane { display:none; } .pane.active { display:block; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:.9rem; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:.75rem; padding:1.1rem; }
+    .subcard { background:var(--sub); border:1px solid var(--border); border-radius:.6rem; padding:.8rem; }
+    .linkcard { text-decoration:none; color:var(--text); display:block; }
+    .linkcard:hover { border-color:var(--accent); }
+    .muted { color:var(--muted); font-size:.88rem; }
+    .kpi { font-size:1.15rem; font-weight:700; color:var(--ok); margin-top:.2rem; }
+    .stat { display:flex; justify-content:space-between; padding:.35rem 0; border-bottom:1px solid var(--border); font-size:.9rem; }
+    input, select { background:#060a14; color:var(--text); border:1px solid var(--border); border-radius:.5rem; padding:.5rem .7rem; font-size:.9rem; flex:1; min-width:180px; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.86em; color:var(--ok); }
+    pre { background:#060a14; border:1px solid var(--border); border-radius:.55rem; padding:.8rem; overflow-x:auto; color:var(--ok); margin:.75rem 0 0; font-size:.84rem; }
+    .cmdrow { display:flex; justify-content:space-between; align-items:center; gap:.75rem; background:#060a14; border:1px solid var(--border); border-radius:.55rem; padding:.55rem .8rem; margin-top:.55rem; }
+    footer { margin-top:2.5rem; padding-top:1.1rem; border-top:1px solid var(--border); color:var(--muted); font-size:.83rem; }
+    footer a { color:var(--accent); text-decoration:none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <span class="badge">ICP Canisters · pqcrypto FIPS 203/204 · Lean 4.37.1 · MIT / Apache-2.0</span>
+      <h1>qicp-equality</h1>
+      <p class="lead">Internet Computer economic-inclusion protocol combining Rust/Candid canisters, real PQClean-backed pqcrypto==1.0.0 (ML-DSA-65 &amp; ML-KEM-768), deterministic Conway governance automaton, and x402 payment-challenge verification.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/elon00/qicp-equality">View Repository</a>
+        <a class="btn" href="https://github.com/elon00/qicp-equality/actions">CI Workflows</a>
+        <a class="btn" href="https://github.com/elon00/qicp-equality/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="Live GitHub status">
+      <div class="card"><div class="muted">Default Branch</div><div class="kpi" id="gh-branch">main</div></div>
+      <div class="card"><div class="muted">Stars / Open Issues</div><div class="kpi" id="gh-stars">Loading...</div></div>
+      <div class="card"><div class="muted">Last Push (UTC)</div><div class="kpi" id="gh-push">Loading...</div></div>
+      <div class="card"><div class="muted">Latest CI Run</div><div class="kpi" id="gh-ci">Loading...</div></div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="btn tab active" type="button" data-tab="overview">Overview</button>
+      <button class="btn tab" type="button" data-tab="tools">Interactive Tools</button>
+      <button class="btn tab" type="button" data-tab="verify">Verification &amp; Scope</button>
+    </nav>
+
+    <section class="pane active" id="pane-overview">
+      <div class="grid"><div class="card"><h3><code>canisters/</code></h3><p class="muted">ICP canister modules (qicp_token, treasury, x402_bazaar, conway_engine).</p></div>
+<div class="card"><h3><code>core/pqc/</code></h3><p class="muted">Real pqcrypto==1.0.0 ML-DSA-65 &amp; ML-KEM-768 with forgery/implicit-rejection tests.</p></div>
+<div class="card"><h3><code>core/conway/ &amp; core/x402/</code></h3><p class="muted">Deterministic toroidal Conway governance automaton and x402 challenge verifier.</p></div>
+<div class="card"><h3><code>backend/ &amp; tests/</code></h3><p class="muted">ICP boundary-node client, FastAPI layer, and full pytest suite.</p></div></div>
+    </section>
+
+    <section class="pane" id="pane-tools">
+      
+      <div class="card">
+        <h3>Interactive Conway Game of Life Automaton (24×24 Toroidal)</h3>
+        <p class="muted">Deterministic browser-side cellular automaton with live SHA-256 state hash (via <code>crypto.subtle</code>) and CSPRNG seeding.</p>
+        <div class="row">
+          <button class="btn primary" id="c-play" type="button">Play</button>
+          <button class="btn" id="c-step" type="button">Step</button>
+          <button class="btn" id="c-rand" type="button">Seed (CSPRNG)</button>
+          <button class="btn" id="c-clear" type="button">Clear</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:1.25rem;align-items:flex-start;margin-top:1rem">
+          <canvas id="conway-canvas" width="288" height="288" style="background:#050a14;border:1px solid var(--border);border-radius:8px;cursor:crosshair"></canvas>
+          <div style="min-width:220px;flex:1">
+            <div class="stat"><span>Generation</span><strong id="c-gen">0</strong></div>
+            <div class="stat"><span>Live Cells</span><strong id="c-live">0</strong></div>
+            <div class="stat"><span>Density</span><strong id="c-dens">0.0%</strong></div>
+            <div class="muted" style="margin-top:.75rem">State SHA-256:</div>
+            <pre id="c-hash" style="font-size:.78rem;word-break:break-all;white-space:pre-wrap">--</pre>
+            <p class="muted">Tip: Click any cell on the canvas to toggle it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-verify">
+      <div class="card">
+        <h3>Local Verification Commands</h3>
+        <div class="cmdrow"><code>ruff check .</code><button class="btn copybtn" type="button" data-cmd="ruff check .">Copy</button></div>
+<div class="cmdrow"><code>pytest -q</code><button class="btn copybtn" type="button" data-cmd="pytest -q">Copy</button></div>
+<div class="cmdrow"><code>python3 scripts/check.py --release</code><button class="btn copybtn" type="button" data-cmd="python3 scripts/check.py --release">Copy</button></div>
+      </div>
+      <div class="card" style="margin-top:1rem">
+        <h3>Honest Scope Notice</h3>
+        <p class="muted">Mainnet deployment stays intentionally blocked until funded cycles wallet, production DFX identity, and independent third-party canister/crypto audits are completed.</p>
+      </div>
+    </section>
+
+    <footer>
+      Maintained by <a href="https://github.com/elon00">Martin Luther (@elon00)</a> · Dual-licensed Apache-2.0 OR MIT · Strictly real data via public APIs.
+    </footer>
+  </main>
+
+  <script>
+  (function () {
+    const REPO = "qicp-equality";
+    for (const btn of document.querySelectorAll('.tab')) {
+      btn.addEventListener('click', () => {
+        for (const b of document.querySelectorAll('.tab')) b.classList.remove('active');
+        for (const p of document.querySelectorAll('.pane')) p.classList.remove('active');
+        btn.classList.add('active');
+        const target = document.getElementById('pane-' + btn.dataset.tab);
+        if (target) target.classList.add('active');
+      });
+    }
+    for (const btn of document.querySelectorAll('.copybtn')) {
+      btn.addEventListener('click', () => {
+        const cmd = btn.getAttribute('data-cmd') || '';
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(cmd).then(() => {
+            const prev = btn.textContent; btn.textContent = 'Copied';
+            setTimeout(() => { btn.textContent = prev; }, 1200);
+          }).catch(() => {});
+        }
+      });
+    }
+    fetch('https://api.github.com/repos/elon00/' + REPO)
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (!d) { document.getElementById('gh-stars').textContent = 'API limit'; document.getElementById('gh-push').textContent = 'See GitHub'; return; }
+        document.getElementById('gh-branch').textContent = d.default_branch || 'main';
+        document.getElementById('gh-stars').textContent = String(d.stargazers_count || 0) + ' / ' + String(d.open_issues_count || 0);
+        document.getElementById('gh-push').textContent = (d.pushed_at || '').slice(0, 10) || '—';
+      }).catch(() => {
+        document.getElementById('gh-stars').textContent = 'Unavailable';
+        document.getElementById('gh-push').textContent = 'Unavailable';
+      });
+    fetch('https://api.github.com/repos/elon00/' + REPO + '/actions/runs?branch=main&per_page=1')
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        const run = d && d.workflow_runs && d.workflow_runs[0];
+        document.getElementById('gh-ci').textContent = run ? (run.conclusion || run.status) : 'None';
+      }).catch(() => {
+        document.getElementById('gh-ci').textContent = 'Unavailable';
+      });
+    
+  const N = 24, canvas = document.getElementById('conway-canvas'), ctx = canvas.getContext('2d');
+  const cell = canvas.width / N;
+  let grid = new Uint8Array(N * N), gen = 0, timer = null;
+  function seed() {
+    const r = new Uint8Array(N * N);
+    crypto.getRandomValues(r);
+    for (let i = 0; i < N * N; i++) grid[i] = r[i] < 80 ? 1 : 0;
+    gen = 0;
+    render();
+  }
+  function step() {
+    const next = new Uint8Array(N * N);
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        let nb = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          nb += grid[((y + dy + N) % N) * N + ((x + dx + N) % N)];
+        }
+        const alive = grid[y * N + x];
+        next[y * N + x] = (alive && (nb === 2 || nb === 3)) || (!alive && nb === 3) ? 1 : 0;
+      }
+    }
+    grid = next; gen++; render();
+  }
+  async function render() {
+    ctx.fillStyle = '#050a14';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    let live = 0;
+    ctx.fillStyle = '#22d3ee';
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (grid[y * N + x]) { live++; ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2); }
+    }
+    document.getElementById('c-gen').textContent = String(gen);
+    document.getElementById('c-live').textContent = String(live);
+    document.getElementById('c-dens').textContent = ((live / (N * N)) * 100).toFixed(1) + '%';
+    const dig = await crypto.subtle.digest('SHA-256', grid);
+    document.getElementById('c-hash').textContent =
+      Array.from(new Uint8Array(dig)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  canvas.addEventListener('click', (ev) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.floor((ev.clientX - rect.left) / (rect.width / N));
+    const y = Math.floor((ev.clientY - rect.top) / (rect.height / N));
+    if (x >= 0 && x < N && y >= 0 && y < N) { grid[y * N + x] ^= 1; render(); }
+  });
+  document.getElementById('c-step').addEventListener('click', step);
+  document.getElementById('c-rand').addEventListener('click', seed);
+  document.getElementById('c-clear').addEventListener('click', () => { grid.fill(0); gen = 0; render(); });
+  document.getElementById('c-play').addEventListener('click', (e) => {
+    if (timer) { clearInterval(timer); timer = null; e.target.textContent = 'Play'; }
+    else { timer = setInterval(step, 220); e.target.textContent = 'Pause'; }
+  });
+  seed();
+  })();
+  </script>
+</body>
+</html>
